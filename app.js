@@ -1,5 +1,7 @@
 //Miguel Zaiter 2025-0928
 
+//Practica 7
+ 
 require('dotenv').config()
 
 const express = require('express')
@@ -22,27 +24,6 @@ async function conectarMongoDb()
         process.exit(1)
     }
 }
-
-const productos = [
-    {
-        id: 1,
-        nombre: 'Teclado inalambrico',
-        descripcion: 'Teclado 101 teclas idioma ingles',
-        precio: 1500.00
-    },
-    {
-        id: 2,
-        nombre: 'Mouse inalambrico',
-        descripcion: 'Mouse optico inalambrico.',
-        precio: 600.00
-    },
-    {
-        id: 3,
-        nombre: 'Monitor 23.5 pulgadas full hd',
-        descripcion: 'Monitor Full HD panel IPS',
-        precio: 6500.00
-    }
-]
 
 // GET - Listar todos los productos
 app.get('/productos', async (req, res) => {
@@ -86,14 +67,6 @@ app.get('/productos/:id', async (req, res) => {
 })
 
 
-// ============================================================
-// PRÁCTICA 7: Completa los siguientes métodos de la API
-// ============================================================
-
-
-//Miguel Zaiter Balbuena 2025-0928
-
-
 // POST - Crear nuevo producto
 app.post('/productos', async (req, res) => {
     try {
@@ -127,7 +100,7 @@ app.post('/productos', async (req, res) => {
 })
 
 
-// PUT - Actualizar producto
+// PUT /productos/:id - Actualizar producto
 app.put('/productos/:id', async (req, res) => {
     try {
         //obtiene el id
@@ -192,37 +165,55 @@ app.put('/productos/:id', async (req, res) => {
 
 // DELETE /productos/:id - Eliminar producto
 
-app.delete('/productos/:id', (req, res) => {
+app.delete('/productos/:id', async (req, res) => {
+    try {
 
-    //obtiene el id del producto a eliminar
-    const id = parseInt(req.params.id)
+        // Ootiene el ID del producto que se desea eliminar
+        const id = req.params.id
 
-    //busca la posicion del producto dentro del arreglo
-    const indice = productos.findIndex(p => p.id === id)
+        // verifica que el ID tenga un formato valido de mongoDB
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            return res.status(400).json({
+                mensaje: 'ID invalido'
+            })
+        }
 
-    //si no existe devuelve error
-    if (indice === -1) {
-        return res.status(404).json({
-            mensaje: 'Producto no encontrado'
+        // Busca el producto por su ID y lo elimina de mongoDB
+        const producto = await Producto.findByIdAndDelete(id)
+
+        // si el producto no existe devuelve HTTP 404
+        if (!producto) {
+            return res.status(404).json({
+                mensaje: 'Producto no encontrado'
+            })
+        }
+
+        // devuelve HTTP 200 con el mensaje de confirmacion y los datos del producto eliminado
+      
+        res.status(200).json({
+            mensaje: 'Producto eliminado correctamente',
+            producto
+        })
+
+    } catch (error) {
+
+        // si ocurre un error inesperado devuelve HTTP 500
+        res.status(500).json({
+            mensaje: 'Error al eliminar el producto'
         })
     }
-
-    //elimina un producto desde la posicion y el splice() devuelve el arreglo con los elementos eliminados
-    const eliminados = productos.splice(indice, 1)
-
-    //devuelve http 200 y los datos del producto eliminado y el eliminados [0] obtiene el primero elemento del arreglo
-    res.status(200).json({
-        mensaje: 'Producto eliminado correctamente',
-        producto: eliminados[0]
-    })
 })
 
+//obtiene el puerto del archivo .env o utiliza 3000 por defecto
 const PORT= process.env.PORT || 3000
 
+//funcion para iniciar servidor
 async function iniciarServidor()
 {
+    //espera la coneccion de mongoDB
     await conectarMongoDb()
 
+    //aca se muestra en consola la direccion del servidor 
     app.listen(PORT,()=>{
         console.log(`Servidor ejectandose en http://localhost:${PORT}`)
     })
