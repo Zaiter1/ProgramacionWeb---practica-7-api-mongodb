@@ -45,20 +45,44 @@ const productos = [
 ]
 
 // GET - Listar todos los productos
-app.get('/productos', (req, res) => {
-    res.json(productos)
+app.get('/productos', async (req, res) => {
+    try {
+        const productos = await Producto.find()
+        res.status(200).json(productos)
+    } catch (error) {
+        res.status(500).json({
+            mensaje: 'Error al obtener los productos'
+        })
+    }
 })
 
+
 // GET - Obtener un producto por id
-app.get('/productos/:id', (req, res) => {
-    const id = parseInt(req.params.id)
-    const producto = productos.find(p => p.id === id)
+app.get('/productos/:id', async (req, res) => {
+    try {
+        const id = req.params.id
 
-    if (!producto) {
-        return res.status(404).json({ mensaje: 'Producto no encontrado' })
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            return res.status(400).json({
+                mensaje: 'ID invalido'
+            })
+        }
+
+        const producto = await Producto.findById(id)
+
+        if (!producto) {
+            return res.status(404).json({
+                mensaje: 'Producto no encontrado'
+            })
+        }
+
+        res.status(200).json(producto)
+
+    } catch (error) {
+        res.status(500).json({
+            mensaje: 'Error al obtener el producto'
+        })
     }
-
-    res.json(producto)
 })
 
 
