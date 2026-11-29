@@ -1,26 +1,35 @@
 //Miguel Zaiter 2025-0928
 
 //Practica 7
- 
+
+//carga las variables del entorno del archivo .env
 require('dotenv').config()
 
+//Importan las dependecias y el modelo del producto
 const express = require('express')
 const mongoose=require('mongoose')
 const Producto = require('./models/Producto')
 
+//crea instancia de express
 const app = express()
 
+//esto permite recibir datos en formato json
 app.use(express.json())
 
-//Conexion a MongoDB
+//funcion para conexion a MongoDB
 async function conectarMongoDb()
 {
     try{
+        //establece la conexion usando la URI(cadena para conectarnos a mongodb) del archivo 
         await mongoose.connect(process.env.MONGODB_URI)
-        console.log('Conexión exitosa a MongoDB')
+        console.log('Conexión exitosa a MongoDB') //mensaje si la conexion es exitosa
     
     }catch(error){
+
+        //erros que se muestra si no se establece la conexion
         console.error('Error al conectar con MongoDB', error.message)
+
+        //detiene la aplicacion si falla la canexion
         process.exit(1)
     }
 }
@@ -28,9 +37,16 @@ async function conectarMongoDb()
 // GET - Listar todos los productos
 app.get('/productos', async (req, res) => {
     try {
+
+        //obtiene todos los productos almacenados den Mongodb
         const productos = await Producto.find()
+
+        //devueve http 200 con la lista de productos 
         res.status(200).json(productos)
+
     } catch (error) {
+
+        //si ocurre un error inesperado devuelve http 500
         res.status(500).json({
             mensaje: 'Error al obtener los productos'
         })
@@ -41,25 +57,33 @@ app.get('/productos', async (req, res) => {
 // GET - Obtener un producto por id
 app.get('/productos/:id', async (req, res) => {
     try {
+
+        //obtiene el id enviado mediante la url
         const id = req.params.id
 
+        //verifica que tenga el id tenga un formato valido de mongodb
         if (!mongoose.isObjectIdOrHexString(id)) {
             return res.status(400).json({
                 mensaje: 'ID invalido'
             })
         }
 
+        //busca el producto en mongdb mediante su id
         const producto = await Producto.findById(id)
 
+        //si el producto no existe devuelve http 404
         if (!producto) {
             return res.status(404).json({
                 mensaje: 'Producto no encontrado'
             })
         }
 
+        //devuelve http 200 con los datos del producto encontrado 
         res.status(200).json(producto)
 
     } catch (error) {
+
+        //si ocurre algun error no esperado devuelve http 500
         res.status(500).json({
             mensaje: 'Error al obtener el producto'
         })
@@ -69,8 +93,14 @@ app.get('/productos/:id', async (req, res) => {
 
 // POST - Crear nuevo producto
 app.post('/productos', async (req, res) => {
+
     try {
+
+        //obtiene los datos enviados por el cliente 
         const { nombre, descripcion, precio } = req.body
+
+        //aca se validan que los campos obligatorios esten completos 
+        //si falta algun campo devuelve http 400
 
         if (!nombre || !descripcion || precio == null) {
             return res.status(400).json({
@@ -78,21 +108,27 @@ app.post('/productos', async (req, res) => {
             })
         }
 
+        //crea y al almacena el nuevo producto en Mongodb
         const nuevoProducto = await Producto.create({
             nombre,
             descripcion,
             precio
         })
 
+        //devuelve http 201 con los datos del producto creado 
         res.status(201).json(nuevoProducto)
 
     } catch (error) {
+
+        // capturar los errores de validacion definidos en el schema
+        //ejemplo es un precio negativo
         if (error.name === 'ValidationError') {
             return res.status(400).json({
                 mensaje: 'Datos del producto invalidos'
             })
         }
 
+        //devuelve http 500 si hay un error innesperado
         res.status(500).json({
             mensaje: 'Error al crear el producto'
         })
@@ -102,6 +138,7 @@ app.post('/productos', async (req, res) => {
 
 // PUT /productos/:id - Actualizar producto
 app.put('/productos/:id', async (req, res) => {
+
     try {
         //obtiene el id
         const id = req.params.id
