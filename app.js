@@ -1,5 +1,7 @@
 //Miguel Zaiter 2025-0928
 
+//Practica 7
+ 
 require('dotenv').config()
 
 const express = require('express')
@@ -22,27 +24,6 @@ async function conectarMongoDb()
         process.exit(1)
     }
 }
-
-const productos = [
-    {
-        id: 1,
-        nombre: 'Teclado inalambrico',
-        descripcion: 'Teclado 101 teclas idioma ingles',
-        precio: 1500.00
-    },
-    {
-        id: 2,
-        nombre: 'Mouse inalambrico',
-        descripcion: 'Mouse optico inalambrico.',
-        precio: 600.00
-    },
-    {
-        id: 3,
-        nombre: 'Monitor 23.5 pulgadas full hd',
-        descripcion: 'Monitor Full HD panel IPS',
-        precio: 6500.00
-    }
-]
 
 // GET - Listar todos los productos
 app.get('/productos', async (req, res) => {
@@ -86,14 +67,6 @@ app.get('/productos/:id', async (req, res) => {
 })
 
 
-// ============================================================
-// PRÁCTICA 7: Completa los siguientes métodos de la API
-// ============================================================
-
-
-//Miguel Zaiter Balbuena 2025-0928
-
-
 // POST - Crear nuevo producto
 app.post('/productos', async (req, res) => {
     try {
@@ -127,7 +100,7 @@ app.post('/productos', async (req, res) => {
 })
 
 
-// PUT - Actualizar producto
+// PUT /productos/:id - Actualizar producto
 app.put('/productos/:id', async (req, res) => {
     try {
         //obtiene el id
