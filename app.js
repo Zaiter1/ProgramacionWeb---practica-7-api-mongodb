@@ -1,8 +1,10 @@
 //Miguel Zaiter 2025-0928
+
 require('dotenv').config()
 
 const express = require('express')
 const mongoose=require('mongoose')
+const Producto = require('./models/Producto')
 
 const app = express()
 
