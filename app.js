@@ -87,41 +87,43 @@ app.get('/productos/:id', async (req, res) => {
 
 
 // ============================================================
-// PRÁCTICA 6: Completa los siguientes métodos de la API
+// PRÁCTICA 7: Completa los siguientes métodos de la API
 // ============================================================
 
-//POST /productos - Crear nuevo producto
 
 //Miguel Zaiter Balbuena 2025-0928
 
 
-app.post('/productos',(req,res)=>{   //middleware que nos premite interpretar los datos json
+// POST - Crear nuevo producto
+app.post('/productos', async (req, res) => {
+    try {
+        const { nombre, descripcion, precio } = req.body
 
-    //extrae los datos enviados del cliente 
-    const {nombre,descripcion,precio}=req.body
+        if (!nombre || !descripcion || precio == null) {
+            return res.status(400).json({
+                mensaje: 'Datos del producto invalidos'
+            })
+        }
 
-    //Convierte el precio a numero 
-    const precioNumerico = parseFloat(precio)
-     
-    //Aca hay validaciones de que los campos obligatorios esten completos y que el precio tenga numero valido
-    if(!nombre||!descripcion|| !Number.isFinite(precioNumerico) || precioNumerico <= 0){
-        return res.status(400).json({
-            mensaje: 'Datos del producto invalido'
+        const nuevoProducto = await Producto.create({
+            nombre,
+            descripcion,
+            precio
+        })
+
+        res.status(201).json(nuevoProducto)
+
+    } catch (error) {
+        if (error.name === 'ValidationError') {
+            return res.status(400).json({
+                mensaje: 'Datos del producto invalidos'
+            })
+        }
+
+        res.status(500).json({
+            mensaje: 'Error al crear el producto'
         })
     }
-
-    //Crea un producto con id nuevo y map() obtiene los id y math se encarda de sumar 1 
-    const nuevoProducto={
-        id: Math.max(0,...productos.map(p =>p.id))+1,
-        nombre,
-        descripcion,
-        precio: precioNumerico
-    }
-    //agrega el producto al arreglo 
-    productos.push(nuevoProducto)
-    
-    //devuelve http y que los productos se crearon correctamente 
-    res.status(201).json(nuevoProducto)
 })
 
 
