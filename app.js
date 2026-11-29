@@ -127,48 +127,67 @@ app.post('/productos', async (req, res) => {
 })
 
 
-// PUT /productos/:id - Actualizar producto
-app.put('/productos/:id', (req, res) => {
+// PUT - Actualizar producto
+app.put('/productos/:id', async (req, res) => {
+    try {
+        //obtiene el id
+        const id = req.params.id
 
-    //obtiene el ID del producto que se desea actualizar
-    const id = parseInt(req.params.id)
+        //Verifica que el ID tenga un formato valido de MongoDB
+        if (!mongoose.isObjectIdOrHexString(id)) {
+            return res.status(400).json({
+                mensaje: 'ID invalido'
+            })
+        }
 
-    //aca se busca la posicion del producto dentro del arreglo, y findindex devuelve -1 si no hay elemento 
-    const indice = productos.findIndex(p => p.id === id)
+        //Obtiene los nuevos datos enviados por el cliente
+        const { nombre, descripcion, precio } = req.body
 
-    //si el producto no existe,devuelve http 404
-    if (indice === -1) {
-        return res.status(404).json({
-            mensaje: 'Producto no encontrado'
+        // Validar campos obligatorios
+        if (!nombre || !descripcion || precio == null) {
+            return res.status(400).json({
+                mensaje: 'Datos del producto invalidos'
+            })
+        }
+
+         // Busca el producto por su ID y actualiza sus datos en MongoDB
+         //el new: true devuelve el producto actualizad
+         // runValidatitrs : true aplica las validaciones del Schema 
+        const producto = await Producto.findByIdAndUpdate(
+            id,
+            { nombre, descripcion, precio },
+            { new: true, runValidators: true }
+        )
+
+        //si el producto no existe devuelve http 404
+        if (!producto) {
+            return res.status(404).json({
+                mensaje: 'Producto no encontrado'
+            })
+        }
+
+        //sea ctualiza el producto 
+        res.status(200).json({
+            mensaje: 'Producto actualizado correctamente',
+            producto
+        })
+
+    } catch (error) {
+
+        //aca se capturan erroes de validacion o conversion de datos
+        // un ejemplo es un preccio negativo
+        if (error.name === 'ValidationError' ||
+            error.name === 'CastError') {
+            return res.status(400).json({
+                mensaje: 'Datos del producto invalidos'
+            })
+        }
+        
+        //si hay algun error no esperado devuelve http 500
+        res.status(500).json({
+            mensaje: 'Error al actualizar el producto'
         })
     }
-
-    //obtiene los nuevos datos enviados por el cliente 
-    const {nombre, descripcion, precio} = req.body
-
-    //convierte  el precio recibido a numero 
-    const precioNumerico = parseFloat(precio)
-
-    //validacion de datos y que el precio sea valido 
-    if (!nombre || !descripcion || !Number.isFinite(precioNumerico) || precioNumerico <= 0) {
-        return res.status(400).json({
-            mensaje: 'Datos del producto invalidos'
-        })
-    }
-
-    //aca se remplaza los datos del producto en la posicion encontrada, conservado el id 
-    productos[indice] = {
-        id,
-        nombre,
-        descripcion,
-        precio: precioNumerico
-    }
-
-    //devuelve http 200 con el producto actualizado
-    res.status(200).json({
-        mensaje: 'Producto actualizado correctamente',
-        producto: productos[indice]
-    })
 })
 
 // DELETE /productos/:id - Eliminar producto
