@@ -1,8 +1,25 @@
 //Miguel Zaiter 2025-0928
+require('dotenv').config()
+
 const express = require('express')
+const mongoose=require('mongoose')
+
 const app = express()
 
 app.use(express.json())
+
+//Conexion a MongoDB
+async function conectarMongoDb()
+{
+    try{
+        await mongoose.connect(process.env.MONGODB_URI)
+        console.log('Conexión exitosa a MongoDB')
+    
+    }catch(error){
+        console.error('Error al conectar con MongoDB', error.message)
+        process.exit(1)
+    }
+}
 
 const productos = [
     {
@@ -153,7 +170,16 @@ app.delete('/productos/:id', (req, res) => {
     })
 })
 
+const PORT= process.env.PORT || 3000
 
-app.listen(3000, () => {
-    console.log('Servidor corriendo en http://localhost:3000')
-})
+async function iniciarServidor()
+{
+    await conectarMongoDb()
+
+    app.listen(PORT,()=>{
+        console.log(`Servidor ejectandose en http://localhost:${PORT}`)
+    })
+
+}
+
+iniciarServidor()
